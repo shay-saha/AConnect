@@ -1,0 +1,17 @@
+{
+  "name": "parse-music-metadata",
+  "version": "1.0.0",
+  "description": "Parses music files to extract metadata (title, artist, cover art, lyrics)",
+  "main": "src/main.js",
+  "type": "commonjs",
+  "scripts": {
+    "test": "echo \"No tests configured\""
+  },
+  "dependencies": {
+    "node-appwrite": "^14.0.0",
+    "music-metadata": "^7.14.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

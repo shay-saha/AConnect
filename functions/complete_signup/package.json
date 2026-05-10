@@ -1,0 +1,13 @@
+{
+  "name": "complete_signup",
+  "version": "1.0.0",
+  "description": "Finalize an OTP-verified signup by setting name, password, and email verification",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "lint": "node --check src/main.js"
+  },
+  "dependencies": {
+    "node-appwrite": "^20.3.0"
+  }
+}

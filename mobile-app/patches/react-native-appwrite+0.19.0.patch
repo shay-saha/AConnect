@@ -1,0 +1,126 @@
+diff --git a/node_modules/react-native-appwrite/dist/cjs/sdk.js b/node_modules/react-native-appwrite/dist/cjs/sdk.js
+index a1994c0..f9a209a 100644
+--- a/node_modules/react-native-appwrite/dist/cjs/sdk.js
++++ b/node_modules/react-native-appwrite/dist/cjs/sdk.js
+@@ -1,7 +1,7 @@
+ 'use strict';
+ 
+ var reactNative = require('react-native');
+-var FileSystem = require('expo-file-system');
++var FileSystem = require('expo-file-system/legacy');
+ 
+ function _interopNamespace(e) {
+     if (e && e.__esModule) return e;
+@@ -134,18 +134,34 @@
+             },
+             createHeartbeat: () => {
+                 if (this.realtime.heartbeat) {
+-                    clearTimeout(this.realtime.heartbeat);
++                    clearInterval(this.realtime.heartbeat);
+                 }
+                 this.realtime.heartbeat = window === null || window === void 0 ? void 0 : window.setInterval(() => {
+-                    var _a;
+-                    (_a = this.realtime.socket) === null || _a === void 0 ? void 0 : _a.send(JSON.stringify({
+-                        type: 'ping'
+-                    }));
++                    const socket = this.realtime.socket;
++                    if (!socket || socket.readyState !== WebSocket.OPEN) {
++                        return;
++                    }
++                    try {
++                        socket.send(JSON.stringify({
++                            type: 'ping'
++                        }));
++                    }
++                    catch (_error) {
++                        try {
++                            socket.close();
++                        }
++                        catch (_closeError) {
++                        }
++                    }
+                 }, 20000);
+             },
+             createSocket: () => {
+                 var _a, _b, _c;
+                 if (this.realtime.channels.size < 1) {
++                    if (this.realtime.heartbeat) {
++                        clearInterval(this.realtime.heartbeat);
++                        this.realtime.heartbeat = undefined;
++                    }
+                     this.realtime.reconnect = false;
+                     (_a = this.realtime.socket) === null || _a === void 0 ? void 0 : _a.close();
+                     return;
+@@ -180,6 +196,10 @@
+                     });
+                     this.realtime.socket.addEventListener('close', event => {
+                         var _a, _b, _c;
++                        if (this.realtime.heartbeat) {
++                            clearInterval(this.realtime.heartbeat);
++                            this.realtime.heartbeat = undefined;
++                        }
+                         if (!this.realtime.reconnect ||
+                             (((_b = (_a = this.realtime) === null || _a === void 0 ? void 0 : _a.lastMessage) === null || _b === void 0 ? void 0 : _b.type) === 'error' && // Check if last message was of type error
+                                 ((_c = this.realtime) === null || _c === void 0 ? void 0 : _c.lastMessage.data).code === 1008 // Check for policy violation 1008
+diff --git a/node_modules/react-native-appwrite/dist/esm/sdk.js b/node_modules/react-native-appwrite/dist/esm/sdk.js
+index 6b27855..a87eb52 100644
+--- a/node_modules/react-native-appwrite/dist/esm/sdk.js
++++ b/node_modules/react-native-appwrite/dist/esm/sdk.js
+@@ -1,5 +1,5 @@
+ import { Platform } from 'react-native';
+-import * as FileSystem from 'expo-file-system';
++import * as FileSystem from 'expo-file-system/legacy';
+ 
+ /******************************************************************************
+ Copyright (c) Microsoft Corporation.
+@@ -112,18 +112,34 @@
+             },
+             createHeartbeat: () => {
+                 if (this.realtime.heartbeat) {
+-                    clearTimeout(this.realtime.heartbeat);
++                    clearInterval(this.realtime.heartbeat);
+                 }
+                 this.realtime.heartbeat = window === null || window === void 0 ? void 0 : window.setInterval(() => {
+-                    var _a;
+-                    (_a = this.realtime.socket) === null || _a === void 0 ? void 0 : _a.send(JSON.stringify({
+-                        type: 'ping'
+-                    }));
++                    const socket = this.realtime.socket;
++                    if (!socket || socket.readyState !== WebSocket.OPEN) {
++                        return;
++                    }
++                    try {
++                        socket.send(JSON.stringify({
++                            type: 'ping'
++                        }));
++                    }
++                    catch (_error) {
++                        try {
++                            socket.close();
++                        }
++                        catch (_closeError) {
++                        }
++                    }
+                 }, 20000);
+             },
+             createSocket: () => {
+                 var _a, _b, _c;
+                 if (this.realtime.channels.size < 1) {
++                    if (this.realtime.heartbeat) {
++                        clearInterval(this.realtime.heartbeat);
++                        this.realtime.heartbeat = undefined;
++                    }
+                     this.realtime.reconnect = false;
+                     (_a = this.realtime.socket) === null || _a === void 0 ? void 0 : _a.close();
+                     return;
+@@ -158,6 +174,10 @@
+                     });
+                     this.realtime.socket.addEventListener('close', event => {
+                         var _a, _b, _c;
++                        if (this.realtime.heartbeat) {
++                            clearInterval(this.realtime.heartbeat);
++                            this.realtime.heartbeat = undefined;
++                        }
+                         if (!this.realtime.reconnect ||
+                             (((_b = (_a = this.realtime) === null || _a === void 0 ? void 0 : _a.lastMessage) === null || _b === void 0 ? void 0 : _b.type) === 'error' && // Check if last message was of type error
+                                 ((_c = this.realtime) === null || _c === void 0 ? void 0 : _c.lastMessage.data).code === 1008 // Check for policy violation 1008

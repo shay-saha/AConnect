@@ -1,0 +1,59 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+.env 
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# testing
+/coverage
+
+# playwright auth (storageState)
+starter/playwright/.auth/
+starter/playwright-tests/playwright/.auth/
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+.idea
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# expo
+.expo
+
+# agent files
+.claude
+CLAUDE.md
+
+# preview builds
+.apk
+
+# e2e test artifacts
+mobile-app/artifacts/
+
+# appwrite config files
+appwrite.config.json
+
+# npm cache
+.npm-cache/

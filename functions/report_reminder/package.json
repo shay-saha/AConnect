@@ -1,0 +1,12 @@
+{
+  "name": "report_reminder",
+  "version": "1.0.0",
+  "main": "src/main.js",
+  "type": "module",
+  "scripts": {
+    "lint": "node --check src/main.js"
+  },
+  "dependencies": {
+    "node-appwrite": "^20.3.0"
+  }
+}

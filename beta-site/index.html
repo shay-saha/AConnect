@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlumniConnect — Beta Test Pack</title>
+<meta name="description" content="AlumniConnect Beta Test Pack — University of Glasgow Student & Alumni Networking Platform">
+<meta name="theme-color" content="#5EB3F8">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='10' r='5' fill='%235EB3F8'/><circle cx='8' cy='22' r='4' fill='%235EB3F8' opacity='.7'/><circle cx='24' cy='22' r='4' fill='%235EB3F8' opacity='.7'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --uofg-blue: #01294D;
+    --uofg-gold: #5EB3F8;
+    --uofg-light-gold: rgba(94, 179, 248, 0.2);
+    --bg-cream: #000814;
+    --bg-section: #050C19;
+    --text-dark: #FFFFFF;
+    --text-body: #CBD5E1;
+    --text-light: #94A3B8;
+    --accent: #01294D;
+    --accent-light: rgba(1, 41, 77, 0.5);
+    --nav-height: 80px;
+    --border-color: rgba(255, 255, 255, 0.05);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: var(--nav-height); }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-cream);
+    color: var(--text-body);
+    line-height: 1.7;
+    font-size: 16px;
+    overflow-x: hidden;
+  }
+
+  /* Background Gradients & Grid */
+  .bg-decorator {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: 
+      linear-gradient(to right, rgba(128,128,128,0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(128,128,128,0.07) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .bg-decorator::before {
+    content: '';
+    position: absolute;
+    top: -10%; left: -10%;
+    width: 50%; height: 50%;
+    border-radius: 50%;
+    background: rgba(1, 41, 77, 0.2);
+    filter: blur(120px);
+  }
+  .bg-decorator::after {
+    content: '';
+    position: absolute;
+    bottom: -10%; right: -10%;
+    width: 50%; height: 50%;
+    border-radius: 50%;
+    background: rgba(0, 85, 143, 0.1);
+    filter: blur(120px);
+  }
+  
+  /* Decorative Vector Connections */
+  .vector-connections {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: 0.15;
+    background-image: url("data:image/svg+xml,%3Csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='10%25' cy='20%25' r='4' fill='%235EB3F8'/%3E%3Ccircle cx='30%25' cy='15%25' r='3' fill='%235EB3F8'/%3E%3Ccircle cx='20%25' cy='40%25' r='5' fill='%235EB3F8'/%3E%3Ccircle cx='80%25' cy='70%25' r='4' fill='%235EB3F8'/%3E%3Ccircle cx='60%25' cy='80%25' r='6' fill='%235EB3F8'/%3E%3Ccircle cx='85%25' cy='30%25' r='5' fill='%235EB3F8'/%3E%3Cpath d='M 100 200 L 300 150 L 200 400 Z' stroke='%235EB3F8' stroke-width='1' fill='none' stroke-dasharray='4'/%3E%3Cpath d='M 800 700 L 600 800 L 850 300' stroke='%235EB3F8' stroke-width='1' fill='none' stroke-dasharray='4'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  /* ── Sticky Navigation ── */
+  .nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--nav-height);
+    background: rgba(0, 8, 20, 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--border-color);
+    transform: translateY(-100%);
+    transition: transform 0.3s ease;
+  }
+
+  .nav.visible { transform: translateY(0); }
+
+  .nav-brand {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+    color: white;
+    margin-right: 32px;
+    white-space: nowrap;
+  }
+
+  .nav-brand span { color: #3b8fd9; }
+
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    flex: 1;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+
+  .nav-links a {
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 8px;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .nav-links a:hover { color: white; background: rgba(255,255,255,0.1); }
+  .nav-links a.active { color: white; background: rgba(255,255,255,0.15); font-weight: 500; }
+
+  .nav-hamburger {
+    display: none;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 4px;
+    margin-left: auto;
+  }
+
+  /* ── Cover Page ── */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 100px 40px 60px;
+    position: relative;
+    color: white;
+    overflow: hidden;
+  }
+
+  .cover-logo {
+    width: 200px;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cover-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .cover-brand {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    margin-bottom: 16px;
+    color: white;
+    position: relative;
+    z-index: 1;
+  }
+  .cover-brand span { color: #3b8fd9; }
+
+  .cover h1 {
+    font-family: 'Inter', sans-serif;
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 1;
+    letter-spacing: -1px;
+  }
+
+  .gradient-text {
+    background: linear-gradient(to right, #ffffff, #5EB3F8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .cover-subtitle {
+    font-size: 20px;
+    color: var(--text-light);
+    font-weight: 400;
+    max-width: 600px;
+    position: relative;
+    z-index: 1;
+    line-height: 1.6;
+  }
+
+  .cover-scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.4);
+    font-size: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    animation: bounce 2s ease infinite;
+  }
+
+  .cover-scroll-hint svg { width: 20px; height: 20px; }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(6px); }
+  }
+
+  /* ── Page Sections ── */
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 80px 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Section Headers ── */
+  .section-header {
+    background: transparent;
+    color: white;
+    font-family: 'Inter', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    display: inline-block;
+    margin-bottom: 32px;
+    border-radius: 2px;
+  }
+
+  h2 {
+    font-family: 'Inter', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 20px;
+    margin-top: 48px;
+  }
+
+  h3 {
+    font-family: 'Inter', sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: white;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  p { margin-bottom: 20px; color: var(--text-body); }
+  .highlight { color: #5EB3F8; font-weight: 600; }
+  .gold { color: var(--uofg-gold); }
+
+  em.feature-list {
+    display: block;
+    color: var(--text-body);
+    font-style: italic;
+    line-height: 2;
+  }
+
+  /* ── Feature Card ── */
+  .feature-card {
+    background: var(--bg-section);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 48px 40px;
+    margin: 48px 0;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    text-align: center;
+    transition: border-color 0.3s ease;
+  }
+
+  .feature-card:hover {
+    border-color: rgba(1, 41, 77, 0.8);
+  }
+
+  .feature-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 24px;
+    background: rgba(1, 41, 77, 0.3);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .feature-card h3 { margin-bottom: 20px; }
+
+  .feature-card p {
+    max-width: 600px;
+    margin: 0 auto 16px;
+    text-align: center;
+  }
+
+  /* ── Media Slots (image/video) ── */
+  .media-slot {
+    border-radius: 16px;
+    margin: 40px auto;
+    max-width: 700px;
+    overflow: hidden;
+    background: black;
+    position: relative;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+  }
+
+  .media-slot img {
+    width: 100%;
+    display: block;
+    border-radius: 16px;
+  }
+
+  .media-slot video {
+    width: 100%;
+    display: block;
+    border-radius: 16px;
+    background: #000;
+  }
+
+  /* Placeholder state (shown when no asset uploaded yet) */
+  .media-slot.placeholder {
+    border: 1px dashed rgba(94, 179, 248, 0.4);
+    padding: 60px 32px;
+    text-align: center;
+    color: #5EB3F8;
+    background: rgba(1, 41, 77, 0.1);
+    font-size: 14px;
+    font-weight: 500;
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .media-slot.placeholder.video-slot {
+    min-height: 400px;
+  }
+
+  .media-slot.video-slot.ready-to-load {
+    gap: 16px;
+  }
+
+  .video-demo-btn {
+    appearance: none;
+    border: 1px solid rgba(94, 179, 248, 0.6);
+    border-radius: 999px;
+    background: rgba(1, 41, 77, 0.45);
+    color: #FFFFFF;
+    font: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.2;
+    padding: 12px 20px;
+    cursor: pointer;
+    min-width: 200px;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .video-demo-btn:hover:not(:disabled) {
+    background: rgba(1, 41, 77, 0.75);
+    border-color: rgba(94, 179, 248, 0.9);
+    transform: translateY(-1px);
+  }
+
+  .video-demo-btn:focus-visible {
+    outline: 2px solid #5EB3F8;
+    outline-offset: 2px;
+  }
+
+  .video-demo-btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+
+  .video-demo-status {
+    font-size: 13px;
+    color: var(--text-light);
+    min-height: 18px;
+  }
+
+  .media-slot .ph-icon {
+    font-size: 40px;
+    opacity: 0.8;
+    margin-bottom: 8px;
+  }
+
+  .media-slot .ph-label {
+    font-size: 13px;
+    color: var(--text-light);
+    font-weight: 400;
+  }
+
+  /* ── Download Section ── */
+  .download-section {
+    background: var(--bg-section);
+    border-radius: 20px;
+    padding: 48px 40px;
+    margin: 40px 0;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    border: 1px solid var(--border-color);
+  }
+
+  .download-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 24px;
+  }
+
+  .download-card {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 16px;
+    padding: 32px 24px;
+    text-align: center;
+    border: 1px solid var(--border-color);
+  }
+
+  .download-card .platform {
+    font-weight: 600;
+    font-size: 20px;
+    color: white;
+    margin-bottom: 12px;
+  }
+
+  .download-card .method {
+    font-size: 14px;
+    color: var(--text-light);
+    margin-bottom: 24px;
+  }
+
+  .download-btn {
+    display: inline-block;
+    background: var(--uofg-blue);
+    color: white;
+    padding: 14px 32px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    transition: all 0.2s;
+    box-shadow: 0 0 20px rgba(1, 41, 77, 0.4);
+  }
+
+  .download-btn:hover { background: #023e73; transform: translateY(-2px); box-shadow: 0 0 30px rgba(1, 41, 77, 0.6); }
+  .download-btn.disabled { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.3); border: 1px solid rgba(255,255,255,0.1); cursor: not-allowed; pointer-events: none; box-shadow: none; }
+
+  /* ── Divider ── */
+  .divider { height: 1px; background: var(--border-color); margin: 60px 0; }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 60px 40px;
+    color: var(--text-light);
+    font-size: 14px;
+    border-top: 1px solid var(--border-color);
+    background: rgba(0, 8, 20, 0.8);
+  }
+
+  .footer a { color: #5EB3F8; text-decoration: none; }
+
+  /* ── Principles ── */
+  .principles { margin: 32px 0; display: grid; gap: 20px; }
+  .principle { background: rgba(255,255,255,0.02); padding: 24px; border-radius: 12px; border: 1px solid var(--border-color); }
+  .principle strong { color: white; display: block; margin-bottom: 8px; font-size: 18px; }
+
+  /* ── Admin badge ── */
+  .admin-badge {
+    display: inline-block;
+    background: var(--uofg-blue);
+    color: #5EB3F8;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 6px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(94, 179, 248, 0.3);
+  }
+
+  /* ── Back to top ── */
+  .back-to-top {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--uofg-blue);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.1);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s;
+    z-index: 90;
+  }
+
+  .back-to-top.visible { opacity: 1; pointer-events: auto; }
+  .back-to-top:hover { transform: translateY(-4px); background: #023e73; }
+  .back-to-top svg { width: 24px; height: 24px; }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .nav-links.open {
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      top: var(--nav-height);
+      left: 0;
+      right: 0;
+      background: rgba(0, 8, 20, 0.98);
+      padding: 16px;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .nav-links.open a { padding: 12px 16px; }
+    .nav-hamburger { display: block; }
+    .cover h1 { font-size: 40px; }
+    .page { padding: 60px 24px; }
+    .download-grid { grid-template-columns: 1fr; }
+    .feature-card { padding: 40px 24px; }
+  }
+
+  /* ── Print ── */
+  @media print {
+    .nav, .back-to-top, .cover-scroll-hint, .bg-decorator { display: none; }
+    .cover { min-height: auto; padding: 80px 40px; color: black; background: white; }
+    .page, body { background: white; color: black; }
+    .media-slot.placeholder { border: 1px solid #ccc; background: white; }
+    * { color: black !important; }
+  }
+</style>
+
+<script>
+  // ── Appwrite Storage helper ──
+  // All media assets are stored in an Appwrite Storage bucket.
+  // To use: set the data-file-id attribute on any <img> or <video> element
+  // and the script below will resolve it to the correct Appwrite file URL.
+  const AW = {
+    endpoint: 'https://fra.cloud.appwrite.io/v1',
+    projectId: '6946004d003785727a5c',
+    bucketId: 'BetaAssets',
+    fileUrl(fileId) {
+      return `${this.endpoint}/storage/buckets/${this.bucketId}/files/${fileId}/view?project=${this.projectId}`;
+    }
+  };
+</script>
+</head>
+<body>
+
+<div class="bg-decorator"></div>
+
+<!-- ── Navigation ── -->
+<nav class="nav" id="nav">
+  <span class="nav-brand">Alumni<span>Connect</span></span>
+  <div class="nav-links" id="navLinks">
+    <a href="#overview">Overview</a>
+    <a href="#user-experience">User Experience</a>
+    <a href="#feed">Feed</a>
+    <a href="#groups">Groups</a>
+    <a href="#chat">Chat</a>
+    <a href="#friends">Friends</a>
+    <a href="#bookings">Bookings</a>
+    <a href="#profile">Profile</a>
+    <a href="#admin">Admin</a>
+    <a href="#shuffle-config">Shuffle</a>
+    <a href="#feedback">Feedback</a>
+  </div>
+  <button class="nav-hamburger" id="hamburger" aria-label="Toggle menu">&#9776;</button>
+</nav>
+
+<!-- ── Back to Top ── -->
+<button class="back-to-top" id="backToTop" aria-label="Back to top">
+  <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 4l-6 6h4v6h4v-6h4z"/></svg>
+</button>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- COVER                                        -->
+<!-- ════════════════════════════════════════════ -->
+<section id="cover" class="cover">
+  <div class="vector-connections"></div>
+  <div class="cover-logo">
+    <img src="adaptive-icon.png" alt="AlumniConnect Logo" />
+  </div>
+  <div class="cover-brand">Alumni<span>Connect</span></div>
+  <h1>Scale your <br /><span class="gradient-text">Alumni Network</span><br />Beta Program</h1>
+  <p class="cover-subtitle">University of Glasgow — Student & Alumni Networking</p>
+  <div class="cover-scroll-hint">
+    <span>Scroll to explore</span>
+    <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 16l-6-6h4V4h4v6h4z"/></svg>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- BETA TEST OVERVIEW                          -->
+<!-- ════════════════════════════════════════════ -->
+<section id="overview" class="page">
+  <div class="section-header">Beta Test Overview</div>
+
+  <p>
+    Welcome to the <span class="highlight">AlumniConnect</span> beta test. This phase is designed to help us
+    shape the platform around the University of Glasgow's student and alumni community, ensuring
+    the app delivers the best possible networking and engagement experience.
+  </p>
+
+  <h2>How the Beta Is Structured</h2>
+
+  <p>
+    AlumniConnect supports <strong>multiple communities</strong>, each with its own administrator.
+    In this beta, each participating school or department at UofG forms its own community. For example,
+    a lecturer from the UofG Business School may serve as the community administrator, while several
+    Business School alumni and current students join as end users.
+  </p>
+
+  <p>This means the beta includes two distinct roles:</p>
+
+  <p>
+    <strong>Community Administrators</strong> — Lecturers or staff who manage the community:
+    configuring shuffle groups, creating content, monitoring engagement, and shaping the
+    onboarding experience. The <a href="#admin">Admin Experience</a> section later in this document covers these
+    features in detail.
+  </p>
+
+  <p>
+    <strong>End Users (Students & Alumni)</strong> — The core community members who use the app
+    to connect, chat, share content, and book mentorship sessions. The <a href="#user-experience">User Experience</a> section
+    covers these features.
+  </p>
+
+  <h2>Accessing the Beta</h2>
+
+  <p>
+    AlumniConnect is currently in closed beta. Rather than being available on public app stores,
+    we distribute the app directly through our own channels:
+  </p>
+
+  <div class="download-section">
+    <div class="download-grid">
+      <div class="download-card">
+        <div class="platform">Android</div>
+        <div class="method">Preview APK download from our website</div>
+        <a href="#" class="download-btn disabled" id="apk-download-btn">Download APK</a>
+        <p style="font-size:12px; color:var(--text-light); margin-top:12px;">Link will be provided once beta testing starts</p>
+      </div>
+      <div class="download-card">
+        <div class="platform">iOS</div>
+        <div class="method">Available via Apple TestFlight</div>
+        <a href="#" class="download-btn disabled" id="testflight-btn">Open TestFlight</a>
+        <p style="font-size:12px; color:var(--text-light); margin-top:12px;">Invite link will be provided via email</p>
+      </div>
+    </div>
+  </div>
+
+  <p>
+    Once installed, you'll be able to experience the app from a user's perspective.
+    The platform currently includes the following key sections:
+  </p>
+
+  <em class="feature-list">
+    Feed<br>
+    Shuffle Groups<br>
+    Friends & Direct Messages<br>
+    Alumni Bookings<br>
+    Profile<br>
+    Settings
+  </em>
+
+  <p>Each of these will be explored in greater detail in this document.</p>
+
+  <h2>Purpose of the Beta Test</h2>
+
+  <p>
+    The goal of this Beta Test is to refine the platform so it fits seamlessly with the
+    University of Glasgow's alumni and student community culture, needs, and engagement goals.
+  </p>
+
+  <p>AlumniConnect has been developed with two core purposes:</p>
+
+  <p>
+    Strengthening the bond between University of Glasgow students and alumni — enabling
+    meaningful mentorship, professional networking, and knowledge sharing across graduation years.
+  </p>
+
+  <p>
+    Creating a focused, distraction-free space where connections form naturally through
+    small-group interactions, shared interests, and curated community activities — rather than
+    the noise of large social media platforms.
+  </p>
+
+  <div class="divider"></div>
+
+  <h2>How We Differ</h2>
+
+  <p>Where AlumniConnect stands apart from existing platforms:</p>
+
+  <p>
+    <strong>Shuffle Groups</strong> — Our unique algorithmic grouping system places users into
+    small, rotating groups based on shared interests and complementary backgrounds. This drives
+    genuine conversation and relationship building, rather than passive scrolling.
+  </p>
+
+  <p>
+    <strong>Alumni-Student Bridge</strong> — Purpose-built to connect current students with
+    graduated alumni, including a dedicated booking system for one-on-one mentorship sessions.
+  </p>
+
+  <p>
+    <strong>Privacy-First Design</strong> — Friendships form organically through group
+    interactions. There is no global user search, no follower counts, and no social comparison
+    mechanics. Direct messaging is only available between accepted friends.
+  </p>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- USER EXPERIENCE                             -->
+<!-- ════════════════════════════════════════════ -->
+<section id="user-experience" class="page">
+  <div class="section-header">User Experience</div>
+
+  <p>
+    This section highlights the core features available to users within the app. AlumniConnect
+    has been intentionally designed with a minimal and intuitive interface, allowing members
+    to focus on what truly matters — community engagement and meaningful interaction.
+  </p>
+
+  <p>
+    Each feature has been developed to encourage connection, participation, and flow within
+    the community experience. From shuffle group conversations to shared content, users are
+    guided toward deeper, distraction-free dialogue.
+  </p>
+
+  <p>The design philosophy is based on three key principles:</p>
+
+  <div class="principles">
+    <p class="principle"><strong>Simplicity</strong> — Every feature serves a clear purpose, avoiding unnecessary complexity.</p>
+    <p class="principle"><strong>Connection</strong> — Users are encouraged to build authentic relationships within their shuffle groups.</p>
+    <p class="principle"><strong>Focus</strong> — The layout reduces noise and social comparison, allowing attention to remain on shared ideas and content.</p>
+  </div>
+
+  <h2>User Interaction</h2>
+
+  <p>
+    Users can engage with the platform in two main ways: <strong>Content</strong> (the Feed) and
+    <strong>Activities</strong> (Shuffle Groups and Bookings).
+  </p>
+
+  <p>
+    Content is consumed individually through the feed — posts with text, images, videos, audio,
+    and polls that users can read, watch, or listen to in their own time.
+  </p>
+
+  <p>
+    Activities, on the other hand, happen within shuffle groups — small-group chats designed to
+    spark discussion, encourage mentorship, and build genuine connections across the UofG community.
+  </p>
+
+  <!-- App overview: image -->
+  <div class="media-slot placeholder" data-type="image" data-file-id="mobileapp_overview_image">
+    <div class="ph-icon">📱</div>
+    <div>Screenshot: App Overview / Home Screen</div>
+    <div class="ph-label">Image will appear here once uploaded to Appwrite Storage</div>
+  </div>
+
+  <!-- App overview: video -->
+  <div class="media-slot placeholder video-slot" data-type="video" data-file-id="mobileapp_overview_video">
+    <div class="ph-icon">🎬</div>
+    <div>Video: App Walkthrough Demo</div>
+    <div class="ph-label">Video will appear here once uploaded to Appwrite Storage</div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- FEATURE: FEED                               -->
+<!-- ════════════════════════════════════════════ -->
+<section id="feed" class="page">
+  <div class="feature-card">
+    <div class="feature-icon">
+      <svg viewBox="0 0 56 56" fill="none"><rect x="8" y="4" width="40" height="12" rx="3" fill="#5EB3F8" opacity="0.2"/><rect x="8" y="20" width="40" height="12" rx="3" fill="#5EB3F8" opacity="0.35"/><rect x="8" y="36" width="40" height="12" rx="3" fill="#5EB3F8" opacity="0.5"/></svg>
+    </div>
+    <h3>Feed</h3>
+    <p>
+      The Feed is your central hub for community content. Browse posts created by community
+      administrators featuring text, images, videos, audio, and carousels. Content is organised
+      into categories, making it easy to find what matters to you.
+    </p>
+    <p>
+      Interact with posts by liking, commenting, and sharing. Participate in community polls
+      to have your voice heard — your responses can even influence which groups you're placed in.
+    </p>
+    <p>
+      The Feed also supports music posts with a built-in audio player, complete with metadata
+      display and lyrics when available.
+    </p>
+  </div>
+
+  <div class="media-slot placeholder" data-type="image" data-file-id="mobileapp_feed_image">
+    <div class="ph-icon">📸</div>
+    <div>Screenshot: Feed Screen</div>
+    <div class="ph-label">Image will appear here once uploaded</div>
+  </div>
+
+  <div class="media-slot placeholder video-slot" data-type="video" data-file-id="mobileapp_feed_video">
+    <div class="ph-icon">🎬</div>
+    <div>Video: Feed Interaction Demo</div>
+    <div class="ph-label">Video will appear here once uploaded</div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- FEATURE: SHUFFLE GROUPS                     -->
+<!-- ════════════════════════════════════════════ -->
+<section id="groups" class="page">
+  <div class="feature-card">
+    <div class="feature-icon">
+      <svg viewBox="0 0 56 56" fill="none"><circle cx="28" cy="14" r="8" fill="#5EB3F8" opacity="0.5"/><circle cx="14" cy="38" r="7" fill="#5EB3F8" opacity="0.35"/><circle cx="42" cy="38" r="7" fill="#5EB3F8" opacity="0.35"/><path d="M28 22 L14 31 M28 22 L42 31" stroke="#FFFFFF" stroke-width="1.5"/></svg>
+    </div>
+    <h3>Shuffle Groups</h3>
+    <p>
+      Shuffle Groups are the heart of AlumniConnect. Our algorithm places you into small groups
+      based on your interests, graduation year, and background — ensuring a balanced mix of
+      familiar ground and fresh perspectives.
+    </p>
+    <p>
+      Groups rotate on a regular schedule (daily, every few days, or weekly), so you're always
+      meeting new people from the UofG community. Each group has its own chat space where
+      conversations happen naturally.
+    </p>
+    <p>
+      An AI icebreaker bot helps get conversations started by posting tailored discussion
+      prompts when a new group forms. You can view your current group members, see the countdown
+      to the next shuffle, and revisit past group conversations.
+    </p>
+  </div>
+
+  <div class="media-slot placeholder" data-type="image" data-file-id="mobileapp_groups_image">
+    <div class="ph-icon">📸</div>
+    <div>Screenshot: Shuffle Groups Screen</div>
+    <div class="ph-label">Image will appear here once uploaded</div>
+  </div>
+
+  <div class="media-slot placeholder video-slot" data-type="video" data-file-id="mobileapp_groups_video">
+    <div class="ph-icon">🎬</div>
+    <div>Video: Shuffle Groups Demo</div>
+    <div class="ph-label">Video will appear here once uploaded</div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- FEATURE: CHAT                               -->
+<!-- ════════════════════════════════════════════ -->
+<section id="chat" class="page">
+  <div class="feature-card">
+    <div class="feature-icon">
+      <svg viewBox="0 0 56 56" fill="none"><rect x="6" y="10" width="32" height="22" rx="4" fill="#5EB3F8" opacity="0.3"/><rect x="18" y="24" width="32" height="22" rx="4" fill="#5EB3F8" opacity="0.5"/></svg>
+    </div>
+    <h3>Chat & Messaging</h3>
+    <p>
+      AlumniConnect supports rich messaging within both group chats and direct messages.
+      Send text, images, videos, audio files, and documents to your groups and friends.
+    </p>
+    <p>
+      Messages are stored locally on your device for fast, offline-ready access. Media files
+      are managed intelligently — you can control auto-download preferences and manage
+      storage usage per conversation.
+    </p>
+    <p>
+      A built-in reporting system helps keep conversations safe and respectful. If you encounter
+      any inappropriate content, you can flag it directly from the chat.
+    </p>
+  </div>
+
+  <div class="media-slot placeholder" data-type="image" data-file-id="mobileapp_chat_image">
+    <div class="ph-icon">📸</div>
+    <div>Screenshot: Chat Interface</div>
+    <div class="ph-label">Image will appear here once uploaded</div>
+  </div>
+
+  <div class="media-slot placeholder video-slot" data-type="video" data-file-id="mobileapp_chat_video">
+    <div class="ph-icon">🎬</div>
+    <div>Video: Chat Demo</div>
+    <div class="ph-label">Video will appear here once uploaded</div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- FEATURE: FRIENDS                            -->
+<!-- ════════════════════════════════════════════ -->
+<section id="friends" class="page">
+  <div class="feature-card">
+    <div class="feature-icon">
+      <svg viewBox="0 0 56 56" fill="none"><circle cx="20" cy="20" r="8" fill="#5EB3F8" opacity="0.4"/><circle cx="36" cy="20" r="8" fill="#5EB3F8" opacity="0.4"/><circle cx="28" cy="38" r="6" fill="#FFFFFF" opacity="0.5"/></svg>
+    </div>
+    <h3>Friends</h3>
+    <p>
+      The Friends section displays all the connections you've made throughout your journey
+      on AlumniConnect. From here, you can view your full list of friends and start a
+      direct message with anyone.
+    </p>
+    <p>
+      Friendships are formed organically — by meeting others within your shuffle groups and
+      choosing to connect as relationships develop naturally. There is no global search for
+      users, preserving the intimacy and authenticity of the community.
+    </p>
+    <p>
+      To add a friend, simply send a connection request from their profile within a group chat.
+      Once both parties accept, you'll be able to message each other directly.
+    </p>
+    <p>
+      <strong>Soft Pinning</strong> — You can pin your most important conversations so they
+      always appear at the top of your friends list. Pinned friends are marked with a pin
+      badge on their avatar, making it easy to keep your closest connections within reach.
+      Simply swipe right on a friend (mobile) or long-press (web) to toggle the pin.
+    </p>
+    <p>
+      <strong>Reconnect Nudge</strong> — Life gets busy, and it's easy to lose touch. The
+      reconnect nudge feature lets you set a reminder for any friend — choose a timeframe
+      (1 day, 3 days, 7 days, 14 days, 30 days, or a custom number) and the app will gently
+      nudge you when it's time to reach out again. The reminder is calculated from your last
+      interaction, so it stays relevant. When a nudge is due, an amber "Reconnect" badge
+      appears next to that friend's name.
+    </p>
+  </div>
+
+  <div class="media-slot placeholder" data-type="image" data-file-id="mobileapp_friends_image">
+    <div class="ph-icon">📸</div>
+    <div>Screenshot: Friends List — Pinned Chats & Reconnect Nudges</div>
+    <div class="ph-label">Image will appear here once uploaded</div>
+  </div>
+
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- FEATURE: ALUMNI BOOKINGS                    -->
+<!-- ════════════════════════════════════════════ -->
+<section id="bookings" class="page">
+  <div class="feature-card">
+    <div class="feature-icon">
+      <svg viewBox="0 0 56 56" fill="none"><rect x="10" y="8" width="36" height="40" rx="4" fill="#5EB3F8" opacity="0.15"/><line x1="10" y1="18" x2="46" y2="18" stroke="#5EB3F8" opacity="0.3" stroke-width="1.5"/><rect x="16" y="24" width="8" height="6" rx="1" fill="#FFFFFF" opacity="0.6"/><rect x="28" y="24" width="8" height="6" rx="1" fill="#5EB3F8" opacity="0.3"/><rect x="16" y="34" width="8" height="6" rx="1" fill="#5EB3F8" opacity="0.3"/><rect x="28" y="34" width="8" height="6" rx="1" fill="#5EB3F8" opacity="0.3"/></svg>
+    </div>
+    <h3>Alumni Bookings</h3>
+    <p>
+      A feature unique to AlumniConnect — the Bookings system bridges the gap between
+      current students and graduated alumni. Alumni can set their availability for
+      one-on-one mentorship sessions, and students can browse and request time slots.
+    </p>
+    <p>
+      Whether you're seeking career advice, industry insights, or simply want to hear
+      about someone's experience after Glasgow, the booking system makes it easy to
+      arrange a meaningful conversation.
+    </p>
+    <p>
+      Alumni manage their availability through a simple calendar interface, and both
+      parties receive notifications about booking requests and confirmations.
+    </p>
+  </div>
+
+  <div class="media-slot placeholder" data-type="image" data-file-id="mobileapp_bookings_image">
+    <div class="ph-icon">📸</div>
+    <div>Screenshot: Bookings Calendar & Request Flow</div>
+    <div class="ph-label">Image will appear here once uploaded</div>
+  </div>
+
+  <div class="media-slot placeholder video-slot" data-type="video" data-file-id="mobileapp_bookings_video">
+    <div class="ph-icon">🎬</div>
+    <div>Video: Bookings Demo</div>
+    <div class="ph-label">Video will appear here once uploaded</div>
+  </div>
+
+  <div class="media-slot placeholder video-slot" data-type="video" data-file-id="mobileapp_bookings_video_2">
+    <div class="ph-icon">🎬</div>
+    <div>Video: Bookings Demo (2)</div>
+    <div class="ph-label">Video will appear here once uploaded</div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- FEATURE: PROFILE                            -->
+<!-- ════════════════════════════════════════════ -->
+<section id="profile" class="page">
+  <div class="feature-card">
+    <div class="feature-icon">
+      <svg viewBox="0 0 56 56" fill="none"><circle cx="28" cy="20" r="10" fill="#5EB3F8" opacity="0.4"/><path d="M10 48 C10 36 18 30 28 30 C38 30 46 36 46 48" fill="#5EB3F8" opacity="0.2"/></svg>
+    </div>
+    <h3>Profile</h3>
+    <p>
+      Your Profile Page allows you to upload a profile photo, write a short bio, and
+      showcase your interests through tags. If you're an alumnus, your profile displays
+      an alumni badge, giving context to other community members.
+    </p>
+    <p>
+      This space gives each user the opportunity to express their personality and provide
+      context for others within the community, helping to build familiarity and trust
+      across group interactions.
+    </p>
+  </div>
+
+  <div class="media-slot placeholder" data-type="image" data-file-id="mobileapp_profile_image">
+    <div class="ph-icon">📸</div>
+    <div>Screenshot: Profile Page</div>
+    <div class="ph-label">Image will appear here once uploaded</div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- FEATURE: ONBOARDING & SETTINGS              -->
+<!-- ════════════════════════════════════════════ -->
+<section id="settings" class="page">
+  <div class="feature-card">
+    <div class="feature-icon">
+      <svg viewBox="0 0 56 56" fill="none"><circle cx="28" cy="28" r="18" fill="none" stroke="#5EB3F8" opacity="0.3" stroke-width="2"/><circle cx="28" cy="28" r="8" fill="#5EB3F8" opacity="0.3"/><line x1="28" y1="6" x2="28" y2="14" stroke="#5EB3F8" opacity="0.3" stroke-width="3"/><line x1="28" y1="42" x2="28" y2="50" stroke="#5EB3F8" opacity="0.3" stroke-width="3"/><line x1="6" y1="28" x2="14" y2="28" stroke="#5EB3F8" opacity="0.3" stroke-width="3"/><line x1="42" y1="28" x2="50" y2="28" stroke="#5EB3F8" opacity="0.3" stroke-width="3"/></svg>
+    </div>
+    <h3>Onboarding & Settings</h3>
+    <p>
+      When you first join AlumniConnect, a short onboarding questionnaire helps us understand
+      your interests and background. Your responses are used by the shuffle algorithm to place
+      you in groups where you'll find the most relevant connections.
+    </p>
+    <p>
+      The Settings area allows you to manage your account, adjust notification preferences,
+      control media download and storage policies, and access important links such as the
+      community's privacy policy.
+    </p>
+  </div>
+
+  <div class="media-slot placeholder" data-type="image" data-file-id="mobileapp_onboarding_image">
+    <div class="ph-icon">📸</div>
+    <div>Screenshot: Onboarding Questionnaire & Settings</div>
+    <div class="ph-label">Image will appear here once uploaded</div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- WEB ACCESS                                  -->
+<!-- ════════════════════════════════════════════ -->
+<section id="web-access" class="page">
+  <div class="section-header">Web Access</div>
+
+  <p>
+    In addition to the mobile app, AlumniConnect is also accessible through a web browser.
+    The web version provides access to the core features — Feed, Shuffle Groups, Friends,
+    Chat, and Profile — so you can stay connected from any device.
+  </p>
+
+  <p>
+    <strong>Note:</strong> The web version supports text-only chat. To send and receive
+    media messages (images, videos, audio, files), please use the mobile app.
+  </p>
+
+  <div class="media-slot placeholder" data-type="image" data-file-id="webapp_overview_image">
+    <div class="ph-icon">🖥️</div>
+    <div>Screenshot: Web Interface</div>
+    <div class="ph-label">Image will appear here once uploaded</div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- ADMIN EXPERIENCE                            -->
+<!-- ════════════════════════════════════════════ -->
+<section id="admin" class="page">
+  <div class="section-header">Admin Experience</div>
+
+  <p>
+    This section is for <strong>community administrators</strong> — the lecturers, staff, or
+    designated leads who manage their school or department's community on AlumniConnect. The admin
+    panel is a web-based dashboard that gives you complete control over your community's structure,
+    content, and engagement.
+  </p>
+
+  <p>
+    The admin system is designed to give you flexibility and control, allowing you to schedule
+    group activities months in advance, automate user journeys, and maintain vibrant community
+    discussions — all from a single, unified interface.
+  </p>
+
+  <div class="media-slot placeholder" data-type="image" data-file-id="admin_dashboard_image">
+    <div class="ph-icon">🖥️</div>
+    <div>Screenshot: Admin Dashboard Overview</div>
+    <div class="ph-label">Image will appear here once uploaded</div>
+  </div>
+</section>
+
+
+<!-- ADMIN: SHUFFLE CONFIGURATION -->
+<section id="shuffle-config" class="page">
+  <div class="feature-card">
+    <div class="feature-icon">
+      <svg viewBox="0 0 56 56" fill="none"><circle cx="14" cy="14" r="6" fill="#5EB3F8" opacity="0.3"/><circle cx="42" cy="14" r="6" fill="#5EB3F8" opacity="0.3"/><circle cx="14" cy="42" r="6" fill="#5EB3F8" opacity="0.3"/><circle cx="42" cy="42" r="6" fill="#5EB3F8" opacity="0.3"/><path d="M20 14 H36 M14 20 V36 M42 20 V36 M20 42 H36" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="28" cy="28" r="5" fill="#FFFFFF" opacity="0.5"/></svg>
+    </div>
+    <h3>Shuffle Configuration</h3>
+    <p>
+      The shuffle system is the centrepiece of the admin experience. It provides a sophisticated
+      yet intuitive interface for configuring how users are placed into small groups. As an
+      administrator, you have full control over the grouping algorithm, group sizes, rotation
+      schedules, and the tagging system that drives intelligent matching.
+    </p>
+  </div>
+
+  <h2>Shuffle Recipes</h2>
+
+  <p>
+    AlumniConnect offers multiple shuffle algorithms — called <strong>recipes</strong> — each
+    designed for a different community goal:
+  </p>
+
+  <p><strong>Random</strong> — Pure random distribution of users into groups. Best for casual communities or when you want maximum variety without any particular matching criteria.</p>
+
+  <p><strong>Mentor / Study / Match</strong> — Tag-based grouping that uses priority tags (derived from user onboarding responses) to cluster users with shared interests. The algorithm scores groups based on tag purity and balance. Ideal for focused study groups, mentorship cohorts, or interest-based circles.</p>
+
+  <p><strong>Vertical Mixing</strong> — Designed for cross-demographic interaction. Ensures each group contains a balanced mix across categories — for example, spreading Year 1 through Year 4 students evenly. Particularly valuable for inter-year mentorship.</p>
+
+  <p><strong>Revival</strong> — Pairs active users with less-active members to re-energise engagement. Active users serve as "catalysts" within each group. The algorithm defines activity based on the last 7 days and controls the active-to-inactive ratio per group.</p>
+
+  <div class="media-slot placeholder" data-type="image" data-file-id="admin_shuffle_full_image">
+    <div class="ph-icon">📸</div>
+    <div>Screenshot: Shuffle Configuration Panel</div>
+    <div class="ph-label">Image will appear here once uploaded</div>
+  </div>
+
+  <h2>The Tagging System</h2>
+
+  <p>
+    Tags are at the core of intelligent group formation. When users complete their onboarding
+    questionnaire, their responses generate a set of interest tags stored on their profile.
+    As an administrator, you define <strong>priority tags</strong> — the specific tags
+    the shuffle algorithm should use when forming groups.
+  </p>
+
+  <p>
+    For tag-based recipes, the algorithm first creates buckets for each priority tag, then
+    distributes users into groups within those buckets. Users without matching priority tags
+    are distributed via a multi-factor scoring system. Small leftover groups are merged
+    intelligently when the strictness setting allows it.
+  </p>
+
+  <h2>Strictness Control</h2>
+
+  <p>The <strong>strictness slider</strong> (0–100) lets you fine-tune the trade-off between group homogeneity and flexibility:</p>
+
+  <p>At <strong>low strictness</strong> (towards 0), the algorithm prioritises even group sizes and diversity — groups may contain a mix of interests, but no one is left out.</p>
+
+  <p>At <strong>high strictness</strong> (towards 100), the algorithm prioritises tag purity — groups are tightly focused around shared interests, though sizes may vary more.</p>
+
+  <p>For the vertical mixing recipe, strictness controls how strictly the algorithm enforces demographic ratios within each group.</p>
+
+  <h2>Group Size & Scheduling</h2>
+
+  <p>
+    You can configure the <strong>target group size</strong>, along with minimum and maximum bounds.
+    The algorithm respects these constraints — if your community has 101 users and a target size
+    of 10, the system automatically manages the extra member.
+  </p>
+
+  <p>
+    Shuffles can be triggered <strong>manually</strong> at any time, or configured to run
+    <strong>automatically</strong> on a schedule. The admin panel shows real-time progress
+    during a shuffle run.
+  </p>
+
+  <h2>Icebreaker Bot</h2>
+
+  <p>
+    When a new shuffle round begins, an AI-powered icebreaker bot can automatically post
+    a tailored welcome message into each group chat. The bot analyses the group's shared
+    tags to generate a relevant conversation starter. You can enable or disable the icebreaker,
+    choose an AI provider, set custom instructions, and configure content moderation filters.
+  </p>
+
+  <div class="media-slot placeholder" data-type="image" data-file-id="admin_icebreaker_image">
+    <div class="ph-icon">📸</div>
+    <div>Screenshot: Icebreaker Bot Configuration</div>
+    <div class="ph-label">Image will appear here once uploaded</div>
+  </div>
+
+</section>
+
+
+<!-- ADMIN: CONTENT MANAGEMENT -->
+<section id="content-mgmt" class="page">
+  <div class="feature-card">
+    <div class="feature-icon">
+      <svg viewBox="0 0 56 56" fill="none"><rect x="6" y="6" width="20" height="20" rx="3" fill="#5EB3F8" opacity="0.3"/><rect x="30" y="6" width="20" height="20" rx="3" fill="#5EB3F8" opacity="0.2"/><rect x="6" y="30" width="20" height="20" rx="3" fill="#5EB3F8" opacity="0.2"/><rect x="30" y="30" width="20" height="20" rx="3" fill="#FFFFFF" opacity="0.3"/></svg>
+    </div>
+    <h3>Content Management</h3>
+    <p>
+      The Content section provides all the tools to create, manage, and schedule posts for your
+      community's feed. Organise content into categories, create posts with rich media, and
+      schedule posts for future publication.
+    </p>
+    <p>
+      <strong>Activities</strong> are interactive posts delivered directly into group chats.
+      Each can be scheduled as one-off or recurring. You can also create polls that automatically
+      direct users into specific groups based on their responses.
+    </p>
+    <p>
+      <strong>Questionnaires</strong> allow you to collect structured feedback. A <strong>Calendar</strong>
+      view gives you a bird's-eye view of all past and scheduled content.
+    </p>
+  </div>
+
+  <div class="media-slot placeholder" data-type="image" data-file-id="admin_content_image">
+    <div class="ph-icon">📸</div>
+    <div>Screenshot: Content Management — Posts, Activities & Calendar</div>
+    <div class="ph-label">Image will appear here once uploaded</div>
+  </div>
+</section>
+
+
+<!-- ADMIN: ONBOARDING FLOW BUILDER -->
+<section id="onboarding-builder" class="page">
+  <div class="feature-card">
+    <div class="feature-icon">
+      <svg viewBox="0 0 56 56" fill="none"><rect x="8" y="8" width="16" height="12" rx="3" fill="#5EB3F8" opacity="0.4"/><rect x="32" y="20" width="16" height="12" rx="3" fill="#5EB3F8" opacity="0.3"/><rect x="8" y="36" width="16" height="12" rx="3" fill="#FFFFFF" opacity="0.4"/><path d="M24 14 H32 L32 26" stroke="#5EB3F8" opacity="0.3" stroke-width="1.5"/><path d="M32 32 H24 L16 36" stroke="#5EB3F8" opacity="0.3" stroke-width="1.5"/></svg>
+    </div>
+    <h3>Onboarding Flow Builder</h3>
+    <p>
+      Design the questionnaire new users see when they join. Create a branching question tree —
+      each question can be single-select or multi-select, and each answer option can branch to a
+      different follow-up question. This powers the shuffle algorithm's tag-based grouping.
+    </p>
+    <p>
+      The builder supports importing and exporting question flows as JSON, versioning
+      (so existing users can be prompted to re-answer when the flow changes), and a visual
+      question map for navigating complex branching structures.
+    </p>
+  </div>
+
+  <div class="media-slot placeholder" data-type="image" data-file-id="admin_onboarding_builder_image">
+    <div class="ph-icon">📸</div>
+    <div>Screenshot: Onboarding Flow Builder</div>
+    <div class="ph-label">Image will appear here once uploaded</div>
+  </div>
+</section>
+
+
+<!-- ADMIN: MONITORING, USERS, ANALYTICS -->
+<section id="analytics" class="page">
+  <div class="feature-card">
+    <div class="feature-icon">
+      <svg viewBox="0 0 56 56" fill="none"><rect x="4" y="28" width="8" height="20" rx="2" fill="#5EB3F8" opacity="0.2"/><rect x="16" y="20" width="8" height="28" rx="2" fill="#5EB3F8" opacity="0.3"/><rect x="28" y="12" width="8" height="36" rx="2" fill="#5EB3F8" opacity="0.4"/><rect x="40" y="4" width="8" height="44" rx="2" fill="#FFFFFF" opacity="0.5"/></svg>
+    </div>
+    <h3>Monitoring, Users & Analytics</h3>
+    <p>
+      <strong>Community Monitoring</strong> — View real-time conversations across all shuffle groups.
+      Review flagged messages and take action on policy violations. Reported messages are visually highlighted.
+    </p>
+    <p>
+      <strong>Users</strong> — A complete overview of everyone in your community with details such as
+      active groups, sets, report status, and profile information.
+    </p>
+    <p>
+      <strong>Analytics</strong> — Track key metrics: total members, daily visits, posts by type,
+      activity completion rates, friend connections, churn rate, and messages sent. Visual charts
+      show growth trends and engagement patterns.
+    </p>
+    <p>
+      <strong>Admin Chat</strong> — Communicate directly with any community member from the admin panel.
+    </p>
+  </div>
+
+  <div class="media-slot placeholder" data-type="image" data-file-id="admin_analytics_image">
+    <div class="ph-icon">📸</div>
+    <div>Screenshot: Analytics Dashboard & Community Monitoring</div>
+    <div class="ph-label">Image will appear here once uploaded</div>
+  </div>
+
+  <div class="media-slot placeholder video-slot" data-type="video" data-file-id="admin_walkthrough_video">
+    <div class="ph-icon">🎬</div>
+    <div>Video: Admin Panel Walkthrough</div>
+    <div class="ph-label">Video will appear here once uploaded</div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- WHAT WE NEED FROM YOU                       -->
+<!-- ════════════════════════════════════════════ -->
+<section id="feedback" class="page">
+  <div class="section-header">What We Need From You</div>
+
+  <p>
+    As a beta tester — whether you're an end user or a community administrator — your
+    feedback is invaluable. Here's what we're looking for:
+  </p>
+
+  <h2>For End Users (Students & Alumni)</h2>
+
+  <p><strong>Explore freely</strong> — Use the app as you would naturally. Join groups, post comments, send messages, explore profiles, and try the booking system.</p>
+
+  <p><strong>Note any issues</strong> — If something doesn't work as expected, crashes, looks odd, or feels confusing, please let us know. Screenshots and screen recordings are incredibly helpful.</p>
+
+  <p><strong>Share your thoughts</strong> — Beyond bugs, we want to understand how the app <em>feels</em>. Is the shuffle group experience engaging? Is the feed useful? Would you use the alumni booking feature? Do the soft pinning and reconnect nudge features help you maintain connections? What's missing?</p>
+
+  <h2>For Community Administrators</h2>
+
+  <p><strong>Configure your community</strong> — Experiment with different shuffle recipes, strictness levels, and priority tags. Try running shuffles with various settings and observe how groups are formed.</p>
+
+  <p><strong>Create content</strong> — Publish posts, schedule activities, set up polls and questionnaires. Design an onboarding flow and see how user responses drive the tagging system.</p>
+
+  <p><strong>Assess the admin tools</strong> — Is the shuffle configuration intuitive? Are the analytics useful? Is the monitoring view sufficient for community moderation? What additional controls would you need?</p>
+
+  <h2>How to Report Feedback</h2>
+
+  <p>
+    <strong>In-app reporting</strong> — Use the report feature within chats for any content-related concerns.<br>
+    <strong>Email</strong> — Send detailed feedback to our team (address will be provided).<br>
+    <strong>Feedback form</strong> — A structured questionnaire will be shared separately for collecting your overall impressions.
+  </p>
+
+  <div class="divider"></div>
+
+  <h2>Beta Timeline</h2>
+
+  <p>
+    Testing period dates and milestones will be communicated via email. During the beta,
+    you may receive app updates — on Android, this means downloading a new APK version;
+    on iOS, TestFlight will handle updates automatically.
+  </p>
+
+  <div class="divider"></div>
+
+  <h2>Your Data & Privacy</h2>
+
+  <p>
+    We take your privacy seriously. Your personal information will <strong>never be sold or
+    shared with third parties</strong>. All data collected during the beta — including your
+    profile information, activity, messages, and feedback — is used solely for testing and
+    improving AlumniConnect.
+  </p>
+
+  <p>
+    During the testing period your data is stored securely in accordance with applicable data
+    protection regulations. Once beta testing concludes, <strong>all user data and activity
+    will be permanently deleted</strong> unless you are notified otherwise and provide explicit
+    consent to retain it.
+  </p>
+
+  <p>
+    That said, because this is a beta environment, please <strong>avoid sharing sensitive or
+    confidential information</strong> on the platform. This includes personal financial details,
+    passwords, or any material you would not want others to see. While we make every effort to
+    keep the platform secure, beta software may contain unforeseen issues.
+  </p>
+
+  <p>
+    By participating in the beta you acknowledge and agree to these terms. If you have any
+    questions about how your data is handled, please reach out to the AlumniConnect team.
+  </p>
+
+  <div class="divider"></div>
+
+  <p>
+    We appreciate your time and input. Together, we're building a platform that genuinely
+    serves the University of Glasgow community.
+  </p>
+</section>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- FOOTER                                      -->
+<!-- ════════════════════════════════════════════ -->
+<footer class="footer">
+  <p><strong>AlumniConnect</strong> — University of Glasgow</p>
+  <p style="margin-top:8px;">Questions? Reach out to the AlumniConnect team.</p>
+</footer>
+
+
+<!-- ════════════════════════════════════════════ -->
+<!-- SCRIPTS                                     -->
+<!-- ════════════════════════════════════════════ -->
+<script>
+(function() {
+  'use strict';
+
+  // ── Resolve Appwrite Storage media ──
+  // Any .media-slot with a non-empty data-file-id gets its placeholder
+  // replaced with the actual <img> or <video> element.
+  function resolveMedia() {
+    document.querySelectorAll('.media-slot[data-file-id]').forEach(slot => {
+      const fileId = (slot.getAttribute('data-file-id') || '').trim();
+      if (!fileId) return; // no ID assigned yet
+
+      const type = slot.getAttribute('data-type');
+      let replaced = false;
+
+      function replaceSlot(el) {
+        if (replaced) return;
+        replaced = true;
+        slot.classList.remove('placeholder', 'video-slot', 'ready-to-load');
+        slot.innerHTML = '';
+        slot.appendChild(el);
+      }
+
+      if (type === 'video') {
+        if (slot.querySelector('.video-demo-btn')) return;
+
+        const buttonLabel = (slot.getAttribute('data-video-button-label') || 'Watch video demo').trim() || 'Watch video demo';
+        const button = document.createElement('button');
+        const status = document.createElement('div');
+
+        button.type = 'button';
+        button.className = 'video-demo-btn';
+        button.textContent = buttonLabel;
+
+        status.className = 'video-demo-status';
+        status.setAttribute('role', 'status');
+        status.setAttribute('aria-live', 'polite');
+
+        slot.classList.add('ready-to-load');
+        slot.appendChild(button);
+        slot.appendChild(status);
+
+        button.addEventListener('click', () => {
+          if (replaced || button.disabled) return;
+
+          button.disabled = true;
+          button.textContent = 'Loading...';
+          status.textContent = 'Loading video...';
+
+          const video = document.createElement('video');
+          let settled = false;
+
+          function showVideo() {
+            if (settled) return;
+            settled = true;
+            replaceSlot(video);
+
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(() => {});
+            }
+          }
+
+          video.controls = true;
+          video.preload = 'metadata';
+          video.playsInline = true;
+          video.addEventListener('loadedmetadata', showVideo, { once: true });
+          video.addEventListener('loadeddata', showVideo, { once: true });
+          video.addEventListener('error', () => {
+            if (settled) return;
+            button.disabled = false;
+            button.textContent = buttonLabel;
+            status.textContent = 'Video unavailable. Try again.';
+            console.warn(`[beta-site] Failed to load video for fileId="${fileId}"`, video.error);
+          }, { once: true });
+          video.src = AW.fileUrl(fileId);
+
+          if (video.readyState >= 1) showVideo();
+        });
+      } else {
+        const url = AW.fileUrl(fileId);
+        const img = new Image();
+        img.alt = 'AlumniConnect screenshot';
+        // Keep eager while preloading off-DOM. Detached lazy images may never start loading.
+        img.loading = 'eager';
+        img.decoding = 'async';
+        img.onload = () => {
+          replaceSlot(img);
+        };
+        img.onerror = () => {
+          console.warn(`[beta-site] Failed to load image for fileId="${fileId}"`, url);
+        };
+        img.src = url;
+
+        // If image is already cached, onload may have fired before handler assignment.
+        if (img.complete && img.naturalWidth > 0) replaceSlot(img);
+      }
+    });
+  }
+
+  resolveMedia();
+
+  // ── Sticky Nav: show after scrolling past cover ──
+  const nav = document.getElementById('nav');
+  const cover = document.getElementById('cover');
+
+  const navObserver = new IntersectionObserver(([entry]) => {
+    nav.classList.toggle('visible', !entry.isIntersecting);
+  }, { threshold: 0.1 });
+
+  navObserver.observe(cover);
+
+  // ── Active nav link based on scroll ──
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+
+  const sectionObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navLinks.forEach(link => {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+
+  sections.forEach(s => sectionObserver.observe(s));
+
+  // ── Hamburger menu ──
+  const hamburger = document.getElementById('hamburger');
+  const navLinksContainer = document.getElementById('navLinks');
+
+  hamburger.addEventListener('click', () => {
+    navLinksContainer.classList.toggle('open');
+  });
+
+  // Close menu when a link is clicked
+  navLinksContainer.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      navLinksContainer.classList.remove('open');
+    });
+  });
+
+  // ── Back to top ──
+  const backToTop = document.getElementById('backToTop');
+
+  window.addEventListener('scroll', () => {
+    backToTop.classList.toggle('visible', window.scrollY > 600);
+  }, { passive: true });
+
+  backToTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "cli": { "appVersionSource": "remote" },
+  "build": {
+    "preview": {
+      "android": { "buildType": "apk" },
+      "env": {
+        "NODE_ENV": "production",
+
+        "EXPO_PUBLIC_APPWRITE_ENDPOINT": "https://fra.cloud.appwrite.io/v1",
+        "EXPO_PUBLIC_APPWRITE_PROJECT_ID": "6946004d003785727a5c",
+        "EXPO_PUBLIC_APPWRITE_PROJECT_NAME": "AlumniConnect",
+        "EXPO_PUBLIC_DATABASE_ID": "69443cdc0025709cffb9",
+
+        "EXPO_PUBLIC_COMMUNITIES_COLLECTION_ID": "communities",
+        "EXPO_PUBLIC_POSTS_COLLECTION_ID": "posts",
+        "EXPO_PUBLIC_STORAGE_BUCKET_ID": "69457a120032ce0b23ae",
+
+        "EXPO_PUBLIC_PROFILES_COLLECTION_ID": "profiles",
+        "EXPO_PUBLIC_MEMBERSHIPS_COLLECTION_ID": "memberships",
+        "EXPO_PUBLIC_MESSAGES_COLLECTION_ID": "messages",
+        "EXPO_PUBLIC_SHUFFLE_GROUPS_COLLECTION_ID": "shuffle_groups",
+        "EXPO_PUBLIC_FRIENDSHIPS_COLLECTION_ID": "friendships"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "env": {
+        "NODE_ENV": "production",
+
+        "EXPO_PUBLIC_APPWRITE_ENDPOINT": "https://fra.cloud.appwrite.io/v1",
+        "EXPO_PUBLIC_APPWRITE_PROJECT_ID": "6946004d003785727a5c",
+        "EXPO_PUBLIC_APPWRITE_PROJECT_NAME": "AlumniConnect",
+        "EXPO_PUBLIC_DATABASE_ID": "69443cdc0025709cffb9",
+
+        "EXPO_PUBLIC_COMMUNITIES_COLLECTION_ID": "communities",
+        "EXPO_PUBLIC_POSTS_COLLECTION_ID": "posts",
+        "EXPO_PUBLIC_STORAGE_BUCKET_ID": "69457a120032ce0b23ae",
+
+        "EXPO_PUBLIC_PROFILES_COLLECTION_ID": "profiles",
+        "EXPO_PUBLIC_MEMBERSHIPS_COLLECTION_ID": "memberships",
+        "EXPO_PUBLIC_MESSAGES_COLLECTION_ID": "messages",
+        "EXPO_PUBLIC_SHUFFLE_GROUPS_COLLECTION_ID": "shuffle_groups",
+        "EXPO_PUBLIC_FRIENDSHIPS_COLLECTION_ID": "friendships"
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+<svg width="184" height="56" viewBox="0 0 184 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path
+    d="M20 43L34.5 18.2C35.5 16.5 37.9 16.5 38.9 18.2L53.4 43"
+    stroke="white"
+    stroke-width="7"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M29 43L35.8 31.3C36.4 30.3 37.9 30.3 38.5 31.3L45.3 43"
+    stroke="white"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <text
+    x="66"
+    y="40"
+    fill="white"
+    font-size="48"
+    font-family="Arial, sans-serif"
+    font-weight="700"
+    letter-spacing="-1"
+  >
+    Expo
+  </text>
+</svg>

@@ -1,0 +1,13 @@
+{
+  "name": "cleanup_abandoned_signups",
+  "version": "1.0.0",
+  "description": "Delete abandoned provisional auth users created by the built-in Appwrite email OTP signup flow",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "lint": "node --check src/main.js"
+  },
+  "dependencies": {
+    "node-appwrite": "^20.3.0"
+  }
+}

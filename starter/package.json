@@ -1,0 +1,38 @@
+{
+  "name": "starter-for-nextjs",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "test": "node --test src/lib/__tests__/**/*.test.mjs",
+    "test:coverage": "node --test --experimental-test-coverage src/lib/__tests__/**/*.test.mjs",
+    "reset:e2e": "node scripts/reset-e2e-state.mjs"
+  },
+  "dependencies": {
+    "@appwrite.io/pink-icons": "^1.0.0",
+    "@tailwindcss/postcss": "4.2.1",
+    "appwrite": "^18.2.0",
+    "node-appwrite": "^22.1.3",
+    "goey-toast": "^0.2.0",
+    "lightningcss": "npm:lightningcss-wasm@1.31.1",
+    "lucide-react": "^0.562.0",
+    "next": "^16.1.6",
+    "postcss": "^8.5.6",
+    "react": "^19.1.2",
+    "react-dom": "^19.1.2",
+    "tailwindcss": "4.2.1",
+    "react-icons": "^4.12.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^25.2.2",
+    "dotenv": "^17.2.4",
+    "eslint": "^9.39.3",
+    "eslint-config-next": "^16.1.6",
+    "prettier": "3.6.2",
+    "prettier-plugin-tailwindcss": "^0.6.14"
+  }
+}

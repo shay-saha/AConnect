@@ -1,0 +1,506 @@
+stages:
+  - test
+  - lint
+  - coverage
+
+variables:
+  NODE_VERSION: "22"
+  NPM_CONFIG_CACHE: "$CI_PROJECT_DIR/.npm"
+
+# Cache node_modules between jobs and pipelines
+# Note: Each job manages its own cache to avoid conflicts
+default:
+  cache: {}
+
+# Test shuffle_users function
+test_shuffle_users:
+  stage: test
+  image: node:22-alpine
+  cache:
+    key: shuffle-users-$CI_COMMIT_REF_SLUG
+    paths:
+      - functions/shuffle_users/node_modules/
+    policy: pull-push
+  before_script:
+    - cd functions/shuffle_users
+    - npm ci
+  script:
+    - npm run test:coverage
+  coverage: '/Lines\s*:\s*([\d\.]+)%/'
+  artifacts:
+    when: always
+    paths:
+      - functions/shuffle_users/coverage/
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: functions/shuffle_users/coverage/cobertura-coverage.xml
+    expire_in: 1 week
+
+# Test review_signup_request function
+test_review_signup_request:
+  stage: test
+  image: node:22-alpine
+  cache:
+    key: review-signup-request-$CI_COMMIT_REF_SLUG
+    paths:
+      - functions/review_signup_request/node_modules/
+    policy: pull-push
+  before_script:
+    - cd functions/review_signup_request
+    - npm ci
+  script:
+    - npm run test:coverage
+  coverage: '/Lines\s*:\s*([\d\.]+)%/'
+  artifacts:
+    when: always
+    paths:
+      - functions/review_signup_request/coverage/
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: functions/review_signup_request/coverage/cobertura-coverage.xml
+    expire_in: 1 week
+
+# Test mobile app local vault
+test_mobile_app:
+  stage: test
+  image: node:23-alpine
+  cache:
+    key: mobile-app-$CI_COMMIT_REF_SLUG
+    paths:
+      - mobile-app/node_modules/
+    policy: pull-push
+  before_script:
+    - cd mobile-app
+    - npm ci --legacy-peer-deps
+  script:
+    - npm run test:coverage
+  coverage: '/Lines\s*:\s*([\d\.]+)%/'
+  artifacts:
+    when: always
+    paths:
+      - mobile-app/coverage/
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: mobile-app/coverage/cobertura-coverage.xml
+    expire_in: 1 week
+
+# Guard critical media attachment integrity path (partial-file regressions)
+test_mobile_app_media_regression:
+  stage: test
+  image: node:23-alpine
+  allow_failure: false
+  cache:
+    key: mobile-app-$CI_COMMIT_REF_SLUG
+    paths:
+      - mobile-app/node_modules/
+    policy: pull
+  before_script:
+    - cd mobile-app
+    - npm ci --legacy-peer-deps
+  script:
+    - npm run test:media-regression
+
+# Test mobile web app
+test_mobile_web:
+  stage: test
+  image: node:22-alpine
+  cache:
+    key: mobile-web-$CI_COMMIT_REF_SLUG
+    paths:
+      - mobile-web/node_modules/
+    policy: pull-push
+  before_script:
+    - cd mobile-web
+    - npm ci
+  script:
+    - npm run test:coverage -- --runInBand
+  coverage: '/Lines\s*:\s*([\d\.]+)%/'
+  artifacts:
+    when: always
+    paths:
+      - mobile-web/coverage/
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: mobile-web/coverage/cobertura-coverage.xml
+    expire_in: 1 week
+
+# Test starter web app utilities
+test_starter:
+  stage: test
+  image: node:22-alpine
+  cache:
+    key: starter-$CI_COMMIT_REF_SLUG
+    paths:
+      - starter/node_modules/
+    policy: pull-push
+  before_script:
+    - cd starter
+    - npm ci
+  script:
+    - npm run test
+
+# E2E tests for starter
+e2e_starter:
+  stage: test
+  image: mcr.microsoft.com/playwright:v1.58.2-noble
+  cache:
+    key: starter-e2e-$CI_COMMIT_REF_SLUG
+    paths:
+      - starter/node_modules/
+    policy: pull-push
+  before_script:
+    - cd starter
+    - cp .env.ci .env.local
+    - npm ci
+    - npm run reset:e2e
+  script:
+    - npx playwright test
+  resource_group: e2e_starter
+  artifacts:
+    when: always
+    paths:
+      - starter/playwright-report/
+      - starter/test-results/
+    expire_in: 1 week
+
+# E2E tests for mobile app
+# Runs on a macOS shell runner with Apple Hypervisor acceleration.
+# Prerequisites on the runner host:
+#   - Node.js, Android SDK with emulator
+#   - An AVD created (e.g. Medium_Phone via Android Studio)
+#   - Runner registered with shell executor and 'macos-e2e' tag
+e2e_mobile:
+  stage: test
+  tags:
+    - macos-e2e
+  variables:
+    ANDROID_AVD_NAME: "Medium_Phone"
+  cache:
+    key: mobile-e2e-$CI_COMMIT_REF_SLUG
+    paths:
+      - mobile-app/node_modules/
+      - mobile-app/android/.gradle/
+    policy: pull-push
+  before_script:
+    - export ANDROID_HOME="$HOME/Library/Android/sdk"
+    - export ANDROID_SDK_ROOT="$ANDROID_HOME"
+    - export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+    # Give Gradle enough heap for the debug + androidTest build
+    - export GRADLE_OPTS="-Xmx4g -Dorg.gradle.jvmargs=-Xmx4g"
+    - command -v adb
+    - command -v emulator
+    - adb version
+    # Unlock the login keychain so Xcode/codesign doesn't prompt for PIN
+    - security unlock-keychain -p "$KEYCHAIN_PASSWORD" ~/Library/Keychains/login.keychain-db || true
+    - cd mobile-app
+    - cp .env.ci .env.local
+    - npm ci --legacy-peer-deps
+    - find node_modules -type d -path '*/android/.cxx' -prune -exec rm -rf {} +
+    - npm run reset:e2e
+  script:
+    - |
+      existing_emulators="$(adb devices | awk '/^emulator-/{print $1}')"
+      if [ -n "$existing_emulators" ]; then
+        echo "Stopping stale emulators: $existing_emulators"
+        for serial in $existing_emulators; do
+          adb -s "$serial" emu kill >/dev/null 2>&1 || true
+        done
+
+        i=0
+        while [ "$i" -lt 30 ]; do
+          if [ -z "$(adb devices | awk '/^emulator-/{print $1}')" ]; then
+            echo "Stale emulators stopped."
+            break
+          fi
+          echo "Waiting for stale emulators to stop... $((i+1))/30"
+          sleep 2
+          i=$((i+1))
+        done
+
+        if [ -n "$(adb devices | awk '/^emulator-/{print $1}')" ]; then
+          echo "Unable to stop stale emulators."
+          adb devices
+          exit 1
+        fi
+      fi
+    # Start emulator (Apple Hypervisor acceleration — boots in seconds)
+    - >
+      nohup $ANDROID_HOME/emulator/emulator
+      -avd "$ANDROID_AVD_NAME"
+      -no-window -no-audio -no-snapshot -no-boot-anim
+      -gpu swiftshader_indirect
+      > /tmp/emulator.log 2>&1 &
+    - |
+      i=0
+      ANDROID_SERIAL=""
+      while [ "$i" -lt 60 ]; do
+        serial="$(adb devices | awk '/^emulator-/{print $1; exit}')"
+        if [ -n "$serial" ]; then
+          export ANDROID_SERIAL="$serial"
+          printf '%s' "$ANDROID_SERIAL" > /tmp/android_serial
+          echo "Using emulator $ANDROID_SERIAL"
+          break
+        fi
+        echo "Waiting for emulator device... $((i+1))/60"
+        sleep 2
+        i=$((i+1))
+      done
+      if [ -z "$ANDROID_SERIAL" ]; then
+        echo "Emulator did not register with adb."
+        cat /tmp/emulator.log
+        exit 1
+      fi
+      adb -s "$ANDROID_SERIAL" wait-for-device
+    - |
+      i=0
+      while [ "$i" -lt 120 ]; do
+        boot="$(adb -s "$ANDROID_SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
+        if [ "$boot" = "1" ]; then
+          echo "Emulator booted."
+          break
+        fi
+        echo "Waiting for boot... $((i+1))/120"
+        sleep 2
+        i=$((i+1))
+      done
+      if [ "$boot" != "1" ]; then
+        echo "Boot timeout"
+        cat /tmp/emulator.log
+        exit 1
+      fi
+    - adb -s "$ANDROID_SERIAL" shell input keyevent 82
+    - |
+      E2E_METRO_PORT=""
+      for port in 8081 8082 8083 8084 8085 8086 8087 8088 8089 8090; do
+        if ! lsof -ti tcp:"$port" >/dev/null 2>&1; then
+          E2E_METRO_PORT="$port"
+          break
+        fi
+      done
+      if [ -z "$E2E_METRO_PORT" ]; then
+        echo "No free Metro port found."
+        lsof -nP -iTCP -sTCP:LISTEN | grep -E ':(8081|8082|8083|8084|8085|8086|8087|8088|8089|8090)' || true
+        exit 1
+      fi
+      export E2E_METRO_PORT
+      export E2E_EXPO_URL="http://127.0.0.1:$E2E_METRO_PORT"
+      printf '%s' "$E2E_METRO_PORT" > /tmp/e2e_metro_port
+      printf '%s' "$E2E_EXPO_URL" > /tmp/e2e_expo_url
+      echo "Using Metro port $E2E_METRO_PORT"
+    # Generate native android project (gitignored) and build
+    - npx expo prebuild --platform android --clean
+    - chmod +x android/gradlew
+    - npm run detox:build
+    - adb -s "$ANDROID_SERIAL" reverse --remove-all || true
+    - adb -s "$ANDROID_SERIAL" reverse tcp:"$E2E_METRO_PORT" tcp:"$E2E_METRO_PORT"
+    # Start Metro after prebuild/build so watchman does not index a mutating workspace.
+    - |
+      nohup env CI=1 NODE_ENV=development npx expo start --dev-client --clear --port "$E2E_METRO_PORT" > /tmp/metro.log 2>&1 &
+      echo $! > /tmp/metro.pid
+      i=0
+      while [ "$i" -lt 60 ]; do
+        status="$(curl -fsS "http://127.0.0.1:$E2E_METRO_PORT/status" 2>/dev/null || true)"
+        if [ "$status" = "packager-status:running" ]; then
+          echo "Metro ready."
+          break
+        fi
+        echo "Waiting for Metro... $((i+1))/60"
+        sleep 2
+        i=$((i+1))
+      done
+      if [ "$status" != "packager-status:running" ]; then
+        echo "Metro did not become ready in time."
+        cat /tmp/metro.log
+        exit 1
+      fi
+    - E2E_EXPO_URL="$E2E_EXPO_URL" npm run detox:test
+  after_script:
+    - mkdir -p "$CI_PROJECT_DIR/mobile-app/artifacts"
+    - export ANDROID_SERIAL="$(cat /tmp/android_serial 2>/dev/null || true)"
+    - export E2E_METRO_PORT="$(cat /tmp/e2e_metro_port 2>/dev/null || true)"
+    - |
+      if [ -n "$ANDROID_SERIAL" ]; then
+        adb -s "$ANDROID_SERIAL" logcat -d -b all > "$CI_PROJECT_DIR/mobile-app/artifacts/logcat.txt" 2>/dev/null || adb -s "$ANDROID_SERIAL" logcat -d > "$CI_PROJECT_DIR/mobile-app/artifacts/logcat.txt" 2>/dev/null || true
+      else
+        adb logcat -d -b all > "$CI_PROJECT_DIR/mobile-app/artifacts/logcat.txt" 2>/dev/null || adb logcat -d > "$CI_PROJECT_DIR/mobile-app/artifacts/logcat.txt" 2>/dev/null || true
+      fi
+    - kill "$(cat /tmp/metro.pid 2>/dev/null)" 2>/dev/null || true
+    - |
+      if [ -n "$ANDROID_SERIAL" ]; then
+        adb -s "$ANDROID_SERIAL" emu kill 2>/dev/null || true
+      else
+        adb emu kill 2>/dev/null || true
+      fi
+    - cp /tmp/metro.log "$CI_PROJECT_DIR/mobile-app/artifacts/" 2>/dev/null || true
+    - cp /tmp/emulator.log "$CI_PROJECT_DIR/mobile-app/artifacts/" 2>/dev/null || true
+  resource_group: e2e_mobile
+  artifacts:
+    when: always
+    paths:
+      - mobile-app/android/build/reports/
+      - mobile-app/artifacts/
+    expire_in: 1 week
+
+# Lint all packages
+lint_shuffle_users:
+  stage: lint
+  image: node:22-alpine
+  cache:
+    key: shuffle-users-$CI_COMMIT_REF_SLUG
+    paths:
+      - functions/shuffle_users/node_modules/
+    policy: pull
+  before_script:
+    - cd functions/shuffle_users
+    - npm ci
+  script:
+    - npm run lint
+
+lint_review_signup_request:
+  stage: lint
+  image: node:22-alpine
+  cache:
+    key: review-signup-request-$CI_COMMIT_REF_SLUG
+    paths:
+      - functions/review_signup_request/node_modules/
+    policy: pull
+  before_script:
+    - cd functions/review_signup_request
+    - npm ci
+  script:
+    - npm run lint
+
+lint_mobile_app:
+  stage: lint
+  image: node:23-alpine
+  cache:
+    key: mobile-app-$CI_COMMIT_REF_SLUG
+    paths:
+      - mobile-app/node_modules/
+    policy: pull
+  before_script:
+    - cd mobile-app
+    - npm ci --legacy-peer-deps
+  script:
+    - npm run lint
+
+lint_mobile_web:
+  stage: lint
+  image: node:22-alpine
+  cache:
+    key: mobile-web-$CI_COMMIT_REF_SLUG
+    paths:
+      - mobile-web/node_modules/
+    policy: pull
+  before_script:
+    - cd mobile-web
+    - npm ci
+  script:
+    - npm run lint
+
+lint_starter:
+  stage: lint
+  image: node:22-alpine
+  cache:
+    key: starter-$CI_COMMIT_REF_SLUG
+    paths:
+      - starter/node_modules/
+    policy: pull
+  before_script:
+    - cd starter
+    - npm ci
+  script:
+    - npm run lint
+
+# Aggregate coverage from test jobs into a human-readable summary
+coverage_report:
+  stage: coverage
+  image: node:22-alpine
+  dependencies:
+    - test_shuffle_users
+    - test_review_signup_request
+    - test_mobile_app
+    - test_mobile_web
+  script:
+    - mkdir -p coverage
+    - |
+      node - <<'NODE'
+      const fs = require('fs');
+
+      const inputs = [
+        { name: 'shuffle_users', file: 'functions/shuffle_users/coverage/coverage-summary.json' },
+        { name: 'review_signup_request', file: 'functions/review_signup_request/coverage/coverage-summary.json' },
+        { name: 'mobile_app', file: 'mobile-app/coverage/coverage-summary.json' },
+        { name: 'mobile_web', file: 'mobile-web/coverage/coverage-summary.json' },
+      ];
+
+      const rows = [];
+      for (const input of inputs) {
+        if (!fs.existsSync(input.file)) {
+          console.warn(`Missing coverage summary: ${input.file}`);
+          continue;
+        }
+        const data = JSON.parse(fs.readFileSync(input.file, 'utf8'));
+        const lines = data.total?.lines;
+        if (!lines || typeof lines.total !== 'number' || typeof lines.covered !== 'number') {
+          console.warn(`Invalid coverage summary format: ${input.file}`);
+          continue;
+        }
+        rows.push({
+          name: input.name,
+          total: lines.total,
+          covered: lines.covered,
+          pct: Number(lines.pct || 0),
+        });
+      }
+
+      if (rows.length === 0) {
+        console.error('No coverage summaries were found.');
+        process.exit(1);
+      }
+
+      const totalLines = rows.reduce((sum, r) => sum + r.total, 0);
+      const coveredLines = rows.reduce((sum, r) => sum + r.covered, 0);
+      const combinedPct = totalLines > 0 ? (coveredLines / totalLines) * 100 : 0;
+
+      const md = [
+        '# Coverage Summary',
+        '',
+        '| Project | Lines Covered | Total Lines | Lines % |',
+        '|---|---:|---:|---:|',
+        ...rows.map((r) => `| ${r.name} | ${r.covered} | ${r.total} | ${r.pct.toFixed(2)}% |`),
+        `| **Combined** | **${coveredLines}** | **${totalLines}** | **${combinedPct.toFixed(2)}%** |`,
+        '',
+      ].join('\n');
+
+      fs.writeFileSync('coverage/combined-coverage.md', md);
+      fs.writeFileSync(
+        'coverage/combined-coverage.json',
+        JSON.stringify(
+          {
+            projects: rows,
+            combined: {
+              covered: coveredLines,
+              total: totalLines,
+              pct: Number(combinedPct.toFixed(2)),
+            },
+          },
+          null,
+          2
+        )
+      );
+
+      console.log(md);
+      console.log(`Combined Lines Coverage: ${combinedPct.toFixed(2)}%`);
+      NODE
+  coverage: '/Combined Lines Coverage:\s*([0-9.]+)%/'
+  artifacts:
+    when: always
+    paths:
+      - coverage/combined-coverage.md
+      - coverage/combined-coverage.json
+    expire_in: 1 week

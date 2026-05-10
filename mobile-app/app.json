@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "AlumniConnect",
+    "slug": "mobile-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.louisl404.mobileapp"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "8ffd96f1-d896-4e74-a0e0-07d442edb5fa"
+      }
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      "./plugins/withDetoxAndroid",
+      "expo-video",
+      "expo-sqlite",
+      "expo-asset"
+    ],
+    "android": {
+      "package": "com.louisl404.mobileapp"
+    }
+  }
+}
